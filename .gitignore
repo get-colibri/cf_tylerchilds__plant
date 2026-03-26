@@ -1,0 +1,7 @@
+bin/
+obj/
+Content/bin/
+*.user
+.vs/
+.idea/
+*.swp

@@ -1,2 +1,4 @@
-﻿using var game = new PlanT.Game1();
+using PlanT;
+
+using var game = new PlanTGame();
 game.Run();
