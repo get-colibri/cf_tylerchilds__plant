@@ -114,18 +114,18 @@ function skin(elf, descriptor) {
 }
 
 // ─── Self factory ─────────────────────────────────────────────────────────────
-function Self(elf, initialState = {}) {
+function MVCES(elf, initialState = {}) {
   controller(elf, initialState)
 
   return {
     elf,
 
     // MVCES canonical
-    model:      () => model(elf),
-    view:       (compositor) => view(elf, compositor),
-    controller: (knowledge, merge) => controller(elf, knowledge, merge),
-    event:      (type, handler) => event(elf, type, handler),
-    skin:       (descriptor) => skin(elf, descriptor),
+    m: () => model(elf),
+    v: (compositor) => view(elf, compositor),
+    c: (knowledge, merge) => controller(elf, knowledge, merge),
+    e: (type, handler) => event(elf, type, handler),
+    s: (descriptor) => skin(elf, descriptor),
   }
 }
 

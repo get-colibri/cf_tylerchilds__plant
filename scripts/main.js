@@ -3,7 +3,7 @@
  * A rect that moves with arrow keys. Edit and save — hot-reload fires.
  */
 
-const player = Self('player', {
+const player = MVCES('player', {
   x: 100,
   y: 100,
   w: 48,
@@ -12,7 +12,7 @@ const player = Self('player', {
 })
 
 // View — returns draw commands from current state
-player.view((state) => [
+player.v((state) => [
   {
     type: 'rect',
     id: 'player',
@@ -28,8 +28,8 @@ player.view((state) => [
 ])
 
 // Controller — update loop drives movement
-player.on('update', (dt) => {
-  const state = player.get()
+player.e('update', (dt) => {
+  const state = player.m()
   let { x, y, speed } = state
 
   if (Input.isKeyDown('Up'))    y -= speed * dt
@@ -37,7 +37,7 @@ player.on('update', (dt) => {
   if (Input.isKeyDown('Left'))  x -= speed * dt
   if (Input.isKeyDown('Right')) x += speed * dt
 
-  player.set({ x, y })
+  player.c({ x, y })
 })
 
 console.log('main.js loaded — player elf ready')
