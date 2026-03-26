@@ -98,3 +98,10 @@ SceneRenderer.cs # draw command queue → SpriteBatch
 ## Platforms
 
 DesktopGL targets Linux, macOS, and Windows from the same codebase.
+
+## Publish
+
+```
+dotnet publish -c Release -r linux-x64 --self-contained true
+./bin/Release/net10.0/linux-x64/publish/PlanT
+```
