@@ -1,4 +1,7 @@
-const p2 = MVCES('player2', { x: 600, y: 300, w: 48, h: 48, speed: 200 })
+const p2 = MVCES('player2', { x: 600, y: 300, w: 48, h: 48, speed: 200, near: false })
+
+Audio.load('a', 'sounds/a.mp3')
+Audio.load('b', 'sounds/b.mp3')
 
 p2.v((s) => {
   const p1 = model('player1')
@@ -22,10 +25,21 @@ p2.v((s) => {
 })
 
 p2.e('update', (dt) => {
-  let { x, y, speed } = p2.m()
+  let { x, y, speed, near } = p2.m()
+
   if (Input.isKeyDown('Up'))    y -= speed * dt
   if (Input.isKeyDown('Down'))  y += speed * dt
   if (Input.isKeyDown('Left'))  x -= speed * dt
   if (Input.isKeyDown('Right')) x += speed * dt
-  p2.c({ x, y })
+
+  const p1 = model('player1')
+  const dx = x - (p1.x || 0)
+  const dy = y - (p1.y || 0)
+  const dist = Math.sqrt(dx*dx + dy*dy)
+  const nowNear = dist < 120
+
+  if (nowNear && !near) Audio.play('b')
+  if (!nowNear && near) Audio.play('a')
+
+  p2.c({ x, y, near: nowNear })
 })

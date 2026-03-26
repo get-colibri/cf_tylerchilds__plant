@@ -32,4 +32,19 @@
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Content>
   </ItemGroup>
+  <ItemGroup>
+    <Content Include="native/**">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Content>
+  </ItemGroup>
+  <ItemGroup>
+    <Content Include="native/libfmod.so">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+      <Link>libfmod.so</Link>
+    </Content>
+    <Content Include="native/libfmod.so.14">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+      <Link>libfmod.so.13</Link>
+    </Content>
+  </ItemGroup>
 </Project>

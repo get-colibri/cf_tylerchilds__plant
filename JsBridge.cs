@@ -27,11 +27,11 @@ namespace PlanT
             _renderer = renderer;
         }
 
-        public void Register(Engine js)
+        public void Register(Engine js, FmodBridge fmod)
         {
             RegisterDraw(js);
             RegisterInput(js);
-            RegisterAudio(js);
+            RegisterAudio(js, fmod);
             RegisterConsole(js);
         }
 
@@ -71,14 +71,12 @@ namespace PlanT
                 Mouse.GetState().LeftButton == ButtonState.Pressed));
         }
 
-        private void RegisterAudio(Engine js)
+        private void RegisterAudio(Engine js, FmodBridge fmod)
         {
-            // FMOD stub — replace with FMOD Studio calls later
-            js.SetValue("__audio_play", new Action<string>(path =>
-                Console.WriteLine($"[Audio stub] play: {path}")));
-
-            js.SetValue("__audio_stop", new Action<string>(path =>
-                Console.WriteLine($"[Audio stub] stop: {path}")));
+            js.SetValue("__audio_load",   new Action<string, string>((name, path) => fmod.Load(name, path)));
+            js.SetValue("__audio_play",   new Action<string>(name => fmod.Play(name)));
+            js.SetValue("__audio_stop",   new Action<string>(name => fmod.Stop(name)));
+            js.SetValue("__audio_volume", new Action<string, double>((name, vol) => fmod.SetVolume(name, (float)vol)));
         }
 
         private void RegisterConsole(Engine js)

@@ -36,8 +36,10 @@ const Input = {
 
 // ─── Audio API (stubbed) ─────────────────────────────────────────────────────
 const Audio = {
-  play: (path) => __audio_play(path),
-  stop: (path) => __audio_stop(path),
+  load:   (name, path) => __audio_load(name, path),
+  play:   (name) => __audio_play(name),
+  stop:   (name) => __audio_stop(name),
+  volume: (name, vol) => __audio_volume(name, vol),
 }
 
 // ─── Store ───────────────────────────────────────────────────────────────────

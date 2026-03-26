@@ -17,6 +17,7 @@ namespace PlanT
         private FileSystemWatcher _watcher;
         private bool _reloadPending = false;
         private readonly string _scriptsPath;
+        private FmodBridge _fmod;
 
         public PlanTGame()
         {
@@ -41,6 +42,9 @@ namespace PlanT
             _renderer = new SceneRenderer(GraphicsDevice, _spriteBatch, Content);
             _bridge = new JsBridge(_renderer);
 
+            _fmod = new FmodBridge();
+            _fmod.Init();
+
             BootJS();
             WatchScripts();
         }
@@ -53,7 +57,7 @@ namespace PlanT
                     .LimitRecursion(64)
                 );
 
-                _bridge.Register(_js);
+                _bridge.Register(_js, _fmod);
 
                 var scripts = new[] { "kernel.js", "player1.js", "player2.js", "main.js" };
                 foreach (var file in scripts)
@@ -105,6 +109,7 @@ namespace PlanT
             {
                 var dt = (float)gameTime.ElapsedGameTime.TotalSeconds;
                 _js.Invoke("__plant_update", dt);
+                _fmod.Update();
             }
             catch (Exception ex)
             {
@@ -136,6 +141,7 @@ namespace PlanT
         {
             _watcher?.Dispose();
             base.UnloadContent();
+            _fmod.Dispose();
         }
     }
 }
