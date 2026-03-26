@@ -23,7 +23,7 @@ namespace PlanT
             _graphics = new GraphicsDeviceManager(this);
             Content.RootDirectory = "Content";
             IsMouseVisible = true;
-            _scriptsPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "scripts");
+            _scriptsPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "elves");
         }
 
         protected override void Initialize()
@@ -55,11 +55,12 @@ namespace PlanT
 
                 _bridge.Register(_js);
 
-                var kernel = File.ReadAllText(Path.Combine(_scriptsPath, "kernel.js"));
-                var main   = File.ReadAllText(Path.Combine(_scriptsPath, "main.js"));
-
-                _js.Execute(kernel);
-                _js.Execute(main);
+                var scripts = new[] { "kernel.js", "player1.js", "player2.js", "main.js" };
+                foreach (var file in scripts)
+                {
+                    var code = File.ReadAllText(Path.Combine(_scriptsPath, file));
+                    _js.Execute(code);
+                }
 
                 Console.WriteLine("[PlanT] JS booted.");
             }
