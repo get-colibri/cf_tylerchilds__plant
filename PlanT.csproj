@@ -40,11 +40,19 @@
   <ItemGroup>
     <Content Include="native/libfmod.so">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+      <CopyToPublishDirectory>Always</CopyToPublishDirectory>
       <Link>libfmod.so</Link>
     </Content>
     <Content Include="native/libfmod.so.14">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+      <CopyToPublishDirectory>Always</CopyToPublishDirectory>
       <Link>libfmod.so.13</Link>
+    </Content>
+  </ItemGroup>
+  <ItemGroup>
+    <Content Include="sounds/**">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+      <CopyToPublishDirectory>Always</CopyToPublishDirectory>
     </Content>
   </ItemGroup>
 </Project>

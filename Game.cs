@@ -14,17 +14,28 @@ namespace PlanT
         private Engine _js;
         private SceneRenderer _renderer;
         private JsBridge _bridge;
+        private FmodBridge _fmod;
         private FileSystemWatcher _watcher;
         private bool _reloadPending = false;
+
+        // Output dir — where compiled scripts live at runtime
         private readonly string _scriptsPath;
-        private FmodBridge _fmod;
+        // Source dir — where you edit scripts, watched for hot-reload
+        private readonly string _scriptsSourcePath;
+
+        private readonly string[] _scriptOrder = {
+            "kernel.js", "player1.js", "player2.js", "main.js"
+        };
 
         public PlanTGame()
         {
             _graphics = new GraphicsDeviceManager(this);
             Content.RootDirectory = "Content";
             IsMouseVisible = true;
+
             _scriptsPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "elves");
+            _scriptsSourcePath = Path.Combine(
+                AppDomain.CurrentDomain.BaseDirectory, "..", "..", "..", "elves");
         }
 
         protected override void Initialize()
@@ -32,7 +43,6 @@ namespace PlanT
             _graphics.PreferredBackBufferWidth = 1280;
             _graphics.PreferredBackBufferHeight = 720;
             _graphics.ApplyChanges();
-
             base.Initialize();
         }
 
@@ -40,10 +50,11 @@ namespace PlanT
         {
             _spriteBatch = new SpriteBatch(GraphicsDevice);
             _renderer = new SceneRenderer(GraphicsDevice, _spriteBatch, Content);
-            _bridge = new JsBridge(_renderer);
 
             _fmod = new FmodBridge();
             _fmod.Init();
+
+            _bridge = new JsBridge(_renderer);
 
             BootJS();
             WatchScripts();
@@ -53,17 +64,18 @@ namespace PlanT
         {
             try
             {
-                _js = new Engine(opts => opts
-                    .LimitRecursion(64)
-                );
-
+                _js = new Engine(opts => opts.LimitRecursion(64));
                 _bridge.Register(_js, _fmod);
 
-                var scripts = new[] { "kernel.js", "player1.js", "player2.js", "main.js" };
-                foreach (var file in scripts)
+                foreach (var file in _scriptOrder)
                 {
-                    var code = File.ReadAllText(Path.Combine(_scriptsPath, file));
-                    _js.Execute(code);
+                    var path = Path.Combine(_scriptsPath, file);
+                    if (!File.Exists(path))
+                    {
+                        Console.WriteLine($"[PlanT] Skipping missing script: {file}");
+                        continue;
+                    }
+                    _js.Execute(File.ReadAllText(path));
                 }
 
                 Console.WriteLine("[PlanT] JS booted.");
@@ -77,13 +89,30 @@ namespace PlanT
         private void ReloadJS()
         {
             Console.WriteLine("[PlanT] Hot-reloading scripts...");
+
+            // Sync source → output before re-executing
+            if (Directory.Exists(_scriptsSourcePath))
+            {
+                foreach (var f in Directory.GetFiles(_scriptsSourcePath, "*.js"))
+                {
+                    var dest = Path.Combine(_scriptsPath, Path.GetFileName(f));
+                    File.Copy(f, dest, overwrite: true);
+                }
+            }
+
             _renderer.PreserveState();
             BootJS();
         }
 
         private void WatchScripts()
         {
-            _watcher = new FileSystemWatcher(_scriptsPath, "*.js")
+            if (!Directory.Exists(_scriptsSourcePath))
+            {
+                Console.WriteLine("[PlanT] No source elves/ found, hot-reload disabled.");
+                return;
+            }
+
+            _watcher = new FileSystemWatcher(_scriptsSourcePath, "*.js")
             {
                 NotifyFilter = NotifyFilters.LastWrite,
                 EnableRaisingEvents = true,
@@ -91,6 +120,7 @@ namespace PlanT
             };
 
             _watcher.Changed += (_, _) => _reloadPending = true;
+            Console.WriteLine("[PlanT] Hot-reload watching elves/");
         }
 
         protected override void Update(GameTime gameTime)
@@ -105,11 +135,12 @@ namespace PlanT
                 ReloadJS();
             }
 
+            _fmod.Update();
+
             try
             {
                 var dt = (float)gameTime.ElapsedGameTime.TotalSeconds;
                 _js.Invoke("__plant_update", dt);
-                _fmod.Update();
             }
             catch (Exception ex)
             {
@@ -133,15 +164,14 @@ namespace PlanT
             }
 
             _renderer.Flush(_spriteBatch);
-
             base.Draw(gameTime);
         }
 
         protected override void UnloadContent()
         {
             _watcher?.Dispose();
+            _fmod?.Dispose();
             base.UnloadContent();
-            _fmod.Dispose();
         }
     }
 }
