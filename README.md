@@ -13,6 +13,7 @@ A minimal game boilerplate. MonoGame renders. JavaScript drives everything else.
 
 Every game entity is an elf. Elves are created with `MVCES(name, initialState)`.
 
+
 ```js
 const player = MVCES('player', { x: 0, y: 0 })
 
@@ -25,6 +26,7 @@ player.s({})            // skin — visual descriptor
 
 Elves can read each other's state without coupling:
 
+
 ```js
 const other = model('player2')
 ```
@@ -32,6 +34,7 @@ const other = model('player2')
 ## Draw commands
 
 Views return arrays of command objects:
+
 
 ```js
 { type: 'rect',   id, x, y, w, h, r, g, b, a }
@@ -41,6 +44,7 @@ Views return arrays of command objects:
 
 ## Audio
 
+
 ```js
 Audio.load('hit', 'sounds/hit.mp3')
 Audio.play('hit')
@@ -49,6 +53,7 @@ Audio.volume('hit', 0.5)
 ```
 
 ## Input
+
 
 ```js
 Input.isKeyDown('W')
@@ -61,13 +66,15 @@ Input.mouseLeft
 
 **Prerequisites**
 
+
 ```bash
 sudo pacman -S dotnet-sdk sdl2 freetype2 openal
 ```
 
-**FMOD** — requires a free account at https://www.fmod.com/download
+**FMOD** — requires a free account at [https://www.fmod.com/download](https://www.fmod.com/download)
 
 Download FMOD Engine SDK for Linux, then:
+
 
 ```bash
 mkdir native
@@ -77,6 +84,7 @@ cp /path/to/fmodstudioapi/api/core/lib/x86_64/libfmod.so.13 native/
 
 **Run**
 
+
 ```bash
 dotnet run
 ```
@@ -84,6 +92,7 @@ dotnet run
 **Hot reload** — edit any file in `elves/` and save. Scripts reload automatically.
 
 ## Structure
+
 
 ```
 elves/          # JS entity scripts
@@ -97,9 +106,10 @@ SceneRenderer.cs # draw command queue → SpriteBatch
 
 ## Platforms
 
-DesktopGL targets Linux, macOS, and Windows from the same codebase.
+DesktopGL targets , macOS, and Windows from the same codebase.
 
 ## Publish
+
 
 ```
 dotnet publish -c Release -r linux-x64 --self-contained true
